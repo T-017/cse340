@@ -34,7 +34,13 @@ import {
   categoryValidation
 } from './controllers/categories.js';
 
-import { showUserRegistrationForm, processUserRegistrationForm } from './controllers/users.js';
+import {
+  showUserRegistrationForm,
+  processUserRegistrationForm,
+  showLoginForm,
+  processLoginForm,
+  processLogout
+} from './controllers/users.js';
 
 import { testErrorPage } from './controllers/errors.js';
 
@@ -65,6 +71,9 @@ router.get('/edit-organization/:id', showEditOrganizationForm);
 router.post('/edit-organization/:id', organizationValidation, processEditOrganizationForm);
 router.get('/register', showUserRegistrationForm);
 router.post('/register', processUserRegistrationForm);
+router.get('/login', showLoginForm);
+router.post('/login', processLoginForm);
+router.get('/logout', processLogout);
 
 // error-handling routes
 router.get('/test-error', testErrorPage);
