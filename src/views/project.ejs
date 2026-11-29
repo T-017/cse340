@@ -20,7 +20,10 @@
           <%= project.organization_name %>
         </a>
       </p>
-      <p><a href="/edit-project/<%= project.project_id %>">Edit Project</a></p>
+      <% if (user && user.role_name==='admin' ) { %>
+        <p><a href="/edit-project/<%= project.project_id %>">Edit Project</a></p>
+        <p><a href="/project/<%= project.project_id %>/assign-categories">Edit Categories</a></p>
+      <% } %>
 
       <% if (categories && categories.length> 0) { %>
         <p><strong>Categories:</strong></p>
@@ -38,6 +41,6 @@
           <p><a href="/project/<%= project.project_id %>/assign-categories">Edit Categories</a></p>
           <% } else { %>
             <p>Project not found.</p>
-            <% } %>
+          <% } %>
   </main>
   <%- include('partials/footer') %>
