@@ -37,6 +37,7 @@ const findUserByEmail = async (email) => {
 const verifyPassword = async (password, passwordHash) => {
   return bcrypt.compare(password, passwordHash);
 };
+
 const authenticateUser = async (email, password) => {
   const user = await findUserByEmail(email);
   if (!user) return null;
