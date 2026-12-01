@@ -20,6 +20,7 @@
           <%= project.organization_name %>
         </a>
       </p>
+
       <% if (user && user.role_name==='admin' ) { %>
         <p><a href="/edit-project/<%= project.project_id %>">Edit Project</a></p>
         <p><a href="/project/<%= project.project_id %>/assign-categories">Edit Categories</a></p>
@@ -30,17 +31,27 @@
         <ul class="category-tags">
           <% categories.forEach(category=> { %>
             <li>
-              <a href="/category/<%= category.category_id %>">
-                <%= category.name %>
-              </a>
+              <a href="/category/<%= category.category_id %>"><%= category.name %></a>
             </li>
-            <% }) %>
+          <% }) %>
         </ul>
-        <% } %>
+      <% } %>
 
-          <p><a href="/project/<%= project.project_id %>/assign-categories">Edit Categories</a></p>
-          <% } else { %>
-            <p>Project not found.</p>
-          <% } %>
+      <% if (isLoggedIn) { %>
+        <% if (isVolunteering) { %>
+          <p><strong>You are volunteering for this project.</strong></p>
+          <form action="/project/<%= project.project_id %>/unvolunteer" method="POST">
+            <button type="submit">Remove me as a volunteer</button>
+          </form>
+        <% } else { %>
+          <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+            <button type="submit">Volunteer for this project</button>
+          </form>
+        <% } %>
+      <% } %>
+
+    <% } else { %>
+      <p>Project not found.</p>
+    <% } %>
   </main>
   <%- include('partials/footer') %>

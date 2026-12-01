@@ -2,6 +2,7 @@ import { body, validationResult } from 'express-validator';
 import { getUpcomingProjects, getProjectDetails, createProject, updateProject } from '../models/projects.js';
 import { getCategoriesByProjectId } from '../models/categories.js';
 import { getAllOrganizations } from '../models/organizations.js';
+import { addVolunteer, removeVolunteer, isUserVolunteering } from '../models/volunteers.js';
 
 const NUMBER_OF_UPCOMING_PROJECTS = 5;
 
@@ -15,9 +16,14 @@ const showProjectDetailsPage = async (req, res) => {
   const projectId = req.params.id;
   const project = await getProjectDetails(projectId);
   const categories = project ? await getCategoriesByProjectId(projectId) : [];
-  const title = project ? project.title : 'Project Not Found';
 
-  res.render('project', { title, project, categories });
+  let isVolunteering = false;
+  if (req.session.user && project) {
+    isVolunteering = await isUserVolunteering(req.session.user.user_id, projectId);
+  }
+
+  const title = project ? project.title : 'Project Not Found';
+  res.render('project', { title, project, categories, isVolunteering });
 };
 
 const projectValidation = [
@@ -91,6 +97,34 @@ const processEditProjectForm = async (req, res) => {
   res.redirect(`/project/${projectId}`);
 };
 
+const volunteerForProject = async (req, res) => {
+  const projectId = req.params.id;
+  const userId = req.session.user.user_id;
+
+  try {
+    await addVolunteer(userId, projectId);
+    req.flash('success', 'You are now volunteering for this project!');
+  } catch (error) {
+    console.error(error);
+    req.flash('error', 'Could not sign up to volunteer.');
+  }
+  res.redirect(`/project/${projectId}`);
+};
+
+const unvolunteerForProject = async (req, res) => {
+  const projectId = req.params.id;
+  const userId = req.session.user.user_id;
+
+  try {
+    await removeVolunteer(userId, projectId);
+    req.flash('success', 'You are no longer volunteering for this project.');
+  } catch (error) {
+    console.error(error);
+    req.flash('error', 'Could not remove you as a volunteer.');
+  }
+  res.redirect(`/project/${projectId}`);
+};
+
 export {
   showProjectsPage,
   showProjectDetailsPage,
@@ -98,5 +132,7 @@ export {
   processNewProjectForm,
   showEditProjectForm,
   processEditProjectForm,
-  projectValidation
+  projectValidation,
+  volunteerForProject,
+  unvolunteerForProject
 };
